@@ -178,6 +178,21 @@ int cdata_test_tree_node_value_compare_function(
 	return( LIBCDATA_COMPARE_EQUAL );
 }
 
+/* Test value compare function returning an unsupported value
+ * Returns 99
+ */
+int cdata_test_tree_node_value_compare_unsupported_function(
+     int *first_value CDATA_TEST_ATTRIBUTE_UNUSED,
+     int *second_value CDATA_TEST_ATTRIBUTE_UNUSED,
+     libcdata_error_t **error CDATA_TEST_ATTRIBUTE_UNUSED )
+{
+	CDATA_TEST_UNREFERENCED_PARAMETER( first_value )
+	CDATA_TEST_UNREFERENCED_PARAMETER( second_value )
+	CDATA_TEST_UNREFERENCED_PARAMETER( error )
+
+	return( 99 );
+}
+
 /* Tests the libcdata_tree_node_initialize function
  * Returns 1 if successful or 0 if not
  */
@@ -1539,7 +1554,8 @@ int cdata_test_tree_node_clone(
 
 #endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
 
-/* TODO: Test libcdata_tree_node_initialize returning NULL destination_node */
+	/* TODO: Test libcdata_tree_node_initialize returning NULL destination_node
+	 */
 
 	/* Test libcdata_tree_node_clone with value_clone_function failing
 	 */
@@ -1613,10 +1629,11 @@ int cdata_test_tree_node_clone(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK )
+
 	/* Test libcdata_tree_node_clone with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_read
 	 */
-/* TODO this test causes libcdata_tree_node_free to fail on Ubuntu 14.04 determine why
-	cdata_test_pthread_rwlock_unlock_attempts_before_fail = 2;
+	cdata_test_pthread_rwlock_unlock_attempts_before_fail = 4;
 
 	result = libcdata_tree_node_clone(
 	          &destination_node,
@@ -1655,7 +1672,8 @@ int cdata_test_tree_node_clone(
 		libcerror_error_free(
 		 &error );
 	}
-*/
+#endif /* defined( HAVE_PTHREAD_RWLOCK_UNLOCK_HOOK ) */
+
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
 	/* Clean up
@@ -5413,11 +5431,13 @@ int cdata_test_internal_tree_node_append_node(
 
 	/* Test first sub node already set with exiting sub nodes
 	 */
-/* TODO implement */
+	/* TODO implement
+	 */
 
 	/* Test last sub node already set with exiting sub nodes
 	 */
-/* TODO implement */
+	/* TODO implement
+	 */
 
 	/* Test libcdata_internal_tree_node_append_node with a sub node already part of another tree
 	 */
@@ -5977,8 +5997,9 @@ int cdata_test_tree_node_append_node(
 	}
 #endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
 
-#ifdef TODO
-/* TODO fix double free of sub_node2 */
+#if defined( TODO )
+	/* TODO fix double free of sub_node2
+	 */
 
 	/* Test libcdata_tree_node_append_node with pthread_rwlock_unlock
 	 * failing in libcthreads_read_write_lock_release_for_write
@@ -6141,6 +6162,91 @@ int cdata_test_tree_node_append_node(
 	 &error );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
+
+#if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
+
+	/* Test libcdata_tree_node_append_node with pthread_rwlock_wrlock failing in libcdata_tree_node_set_parent_node
+	 */
+	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 1;
+
+	result = libcdata_tree_node_append_node(
+	          node,
+	          sub_node2,
+	          &error );
+
+	if( cdata_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcdata_tree_node_append_node with pthread_rwlock_wrlock failing in libcdata_tree_node_set_previous_node
+	 */
+	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
+
+	result = libcdata_tree_node_append_node(
+	          node,
+	          sub_node2,
+	          &error );
+
+	if( cdata_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcdata_tree_node_append_node with pthread_rwlock_wrlock failing in libcdata_tree_node_set_next_node
+	 */
+	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 3;
+
+	result = libcdata_tree_node_append_node(
+	          node,
+	          sub_node2,
+	          &error );
+
+	if( cdata_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
 	/* Clean up
 	 */
@@ -7070,6 +7176,32 @@ int cdata_test_internal_tree_node_insert_node_find_sub_node(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libcdata_internal_tree_node_insert_node_find_sub_node with unsupported compare function return value
+	 */
+	sub_node_index = -1;
+	sub_node       = NULL;
+
+	result = libcdata_internal_tree_node_insert_node_find_sub_node(
+	          (libcdata_internal_tree_node_t *) node,
+	          (intptr_t *) value2,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_tree_node_value_compare_unsupported_function,
+	          LIBCDATA_INSERT_FLAG_UNIQUE_ENTRIES,
+	          &sub_node_index,
+	          &sub_node,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
 	/* Test libcdata_internal_tree_node_insert_node_find_sub_node with pthread_rwlock_rdlock failing in libcdata_tree_node_get_value
@@ -7892,6 +8024,12 @@ int cdata_test_tree_node_insert_node(
 	int number_of_sub_nodes                   = 0;
 	int result                                = 0;
 
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+#if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
+	int test_number                           = 0;
+#endif
+#endif
+
 	/* Initialize test
 	 */
 	result = libcdata_tree_node_initialize(
@@ -8599,6 +8737,62 @@ int cdata_test_tree_node_insert_node(
 		libcerror_error_free(
 		 &error );
 	}
+
+	/* Test libcdata_tree_node_insert_node with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
+	 * when inserting between two existing sub nodes
+	 */
+	*( (int *) ( (libcdata_internal_tree_node_t *) sub_node5 )->value ) = 2;
+
+	for( test_number = 0;
+	     test_number < 25;
+	     test_number++ )
+	{
+		cdata_test_pthread_rwlock_unlock_attempts_before_fail = test_number;
+
+		result = libcdata_tree_node_insert_node(
+		          node,
+		          sub_node5,
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_tree_node_value_compare_function,
+		          0,
+		          &error );
+
+		if( cdata_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+		{
+			cdata_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+
+			if( result == 1 )
+			{
+				result = libcdata_tree_node_remove_node(
+				          node,
+				          sub_node5,
+				          &error );
+
+				CDATA_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+				CDATA_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+			}
+		}
+		else
+		{
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CDATA_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	*( (int *) ( (libcdata_internal_tree_node_t *) sub_node5 )->value ) = 5;
 
 	/* Test libcdata_tree_node_insert_node with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
 	 */
@@ -9685,6 +9879,7 @@ on_error:
 		 NULL );
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
+
 	if( node != NULL )
 	{
 		libcdata_tree_node_free(
@@ -10751,6 +10946,64 @@ int cdata_test_tree_node_remove_node(
 	libcerror_error_free(
 	 &error );
 
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+
+	/* Test libcdata_tree_node_remove_node with a corrupted node missing first sub node
+	 */
+	sub_node1 = ( (libcdata_internal_tree_node_t *) node )->first_sub_node;
+
+	( (libcdata_internal_tree_node_t *) node )->first_sub_node = NULL;
+
+	result = libcdata_tree_node_remove_node(
+	          node,
+	          sub_node4,
+	          &error );
+
+	( (libcdata_internal_tree_node_t *) node )->first_sub_node = sub_node1;
+
+	sub_node1 = NULL;
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libcdata_tree_node_remove_node with a corrupted node missing last sub node
+	 */
+	sub_node1 = ( (libcdata_internal_tree_node_t *) node )->last_sub_node;
+
+	( (libcdata_internal_tree_node_t *) node )->last_sub_node = NULL;
+
+	result = libcdata_tree_node_remove_node(
+	          node,
+	          sub_node4,
+	          &error );
+
+	( (libcdata_internal_tree_node_t *) node )->last_sub_node = sub_node1;
+
+	sub_node1 = NULL;
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
+
 	result = libcdata_tree_node_free(
 	          &sub_node4,
 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_tree_node_value_free_function,
@@ -11785,7 +12038,7 @@ on_error:
 int cdata_test_tree_node_get_leaf_node_list(
      void )
 {
-	libcdata_list_t *leaf_node_list = 0;
+	libcdata_list_t *leaf_node_list = NULL;
 	libcdata_tree_node_t *sub_node1 = NULL;
 	libcdata_tree_node_t *sub_node2 = NULL;
 	libcdata_tree_node_t *tree_node = NULL;
@@ -12002,7 +12255,8 @@ int cdata_test_tree_node_get_leaf_node_list(
 	libcerror_error_free(
 	 &error );
 
-/* TODO tests tree node without value */
+	/* TODO tests tree node without value
+	 */
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 

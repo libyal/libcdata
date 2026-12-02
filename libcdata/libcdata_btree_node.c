@@ -1583,14 +1583,14 @@ on_error:
 		 NULL );
 		libcdata_tree_node_free(
 		 &sub_node,
-		 NULL,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libcdata_btree_values_list_free,
 		 NULL );
 	}
 	if( split_values_list != NULL )
 	{
 		libcdata_tree_node_empty(
 		 node,
-		 NULL,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libcdata_btree_values_list_free,
 		 NULL );
 		libcdata_tree_node_set_value(
 		 node,

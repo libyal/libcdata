@@ -160,7 +160,7 @@ on_error:
  * Returns 1 if successful or 0 if not
  */
 int cdata_test_btree_values_list_remove_element(
-      void )
+     void )
 {
 	libcdata_list_t *values_list          = NULL;
 	libcdata_list_element_t *element      = NULL;
@@ -491,7 +491,7 @@ int cdata_test_btree_values_list_remove_element(
  * Returns 1 if successful or 0 if not
  */
 int cdata_test_btree_values_list_replace_element_with_previous(
-      void )
+     void )
 {
 	libcdata_list_t *values_list          = NULL;
 	libcdata_list_element_t *element      = NULL;

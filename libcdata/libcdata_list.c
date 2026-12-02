@@ -526,7 +526,7 @@ int libcdata_list_clone(
 		libcdata_list_free(
 		 (libcdata_list_t **) &internal_destination_list,
 		 value_free_function,
-		 error );
+		 NULL );
 
 		return( -1 );
 	}
@@ -552,7 +552,7 @@ on_error:
 		libcdata_list_free(
 		 (libcdata_list_t **) &internal_destination_list,
 		 value_free_function,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }

@@ -145,7 +145,7 @@ int cdata_test_list_element_compare_function(
      int *second_value,
      libcdata_error_t **error )
 {
-	static char *function = "cdata_test_list_value_compare_function";
+	static char *function = "cdata_test_list_element_compare_function";
 
 	if( first_value == NULL )
 	{
@@ -399,7 +399,7 @@ int cdata_test_list_free(
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 	libcdata_list_t *list    = NULL;
 #endif
-	libcdata_list_t *list2  = NULL;
+	libcdata_list_t *list2   = NULL;
 
 	libcerror_error_t *error = NULL;
 	int *value1              = NULL;
@@ -960,9 +960,9 @@ int cdata_test_list_empty(
 		 * refuses to free the element
 		 */
 		result = libcdata_list_element_set_previous_element(
-	                element1,
-	                NULL,
-	                &error );
+		          element1,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -974,9 +974,9 @@ int cdata_test_list_empty(
 		 error );
 
 		result = libcdata_list_element_free(
-	                &element1,
-	                (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_list_value_free_function,
-	                &error );
+		          &element1,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_list_value_free_function,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1542,7 +1542,8 @@ int cdata_test_list_clone(
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
 
-/* TODO: Test libcdata_list_initialize returning NULL destination_list */
+	/* TODO: Test libcdata_list_initialize returning NULL destination_list
+	 */
 
 	/* Test libcdata_list_clone with value_clone_function failing
 	 */
@@ -4637,7 +4638,8 @@ int cdata_test_list_prepend_element(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_prepend_element with pthread_rwlock_rdlock failing in libcdata_list_element_get_elements */
+	/* Test libcdata_list_prepend_element with pthread_rwlock_rdlock failing in libcdata_list_element_get_elements
+	 */
 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
 
 	result = libcdata_list_prepend_element(
@@ -4699,7 +4701,8 @@ int cdata_test_list_prepend_element(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_prepend_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element */
+	/* Test libcdata_list_prepend_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 1;
 
 	result = libcdata_list_prepend_element(
@@ -4761,7 +4764,8 @@ int cdata_test_list_prepend_element(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_prepend_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element */
+	/* Test libcdata_list_prepend_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
 
 	result = libcdata_list_prepend_element(
@@ -6211,7 +6215,8 @@ int cdata_test_list_append_element(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_append_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element */
+	/* Test libcdata_list_append_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 1;
 
 	result = libcdata_list_append_element(
@@ -6273,7 +6278,8 @@ int cdata_test_list_append_element(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_append_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element */
+	/* Test libcdata_list_append_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
 
 	result = libcdata_list_append_element(
@@ -7803,7 +7809,8 @@ int cdata_test_internal_list_insert_element_before_element(
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
-	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_rdlock failing in libcdata_list_element_get_previous_element */
+	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_rdlock failing in libcdata_list_element_get_previous_element
+	 */
 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
 
 	result = libcdata_internal_list_insert_element_before_element(
@@ -7831,7 +7838,8 @@ int cdata_test_internal_list_insert_element_before_element(
 		 &error );
 	}
 
-	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element */
+	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 0;
 
 	result = libcdata_internal_list_insert_element_before_element(
@@ -7859,7 +7867,8 @@ int cdata_test_internal_list_insert_element_before_element(
 		 &error );
 	}
 
-	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_elements */
+	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_elements
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 0;
 
 	result = libcdata_internal_list_insert_element_before_element(
@@ -7887,7 +7896,8 @@ int cdata_test_internal_list_insert_element_before_element(
 		 &error );
 	}
 
-	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element */
+	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_next_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 1;
 
 	result = libcdata_internal_list_insert_element_before_element(
@@ -7915,7 +7925,8 @@ int cdata_test_internal_list_insert_element_before_element(
 		 &error );
 	}
 
-	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element */
+	/* Test libcdata_internal_list_insert_element_before_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
 
 	result = libcdata_internal_list_insert_element_before_element(
@@ -8249,13 +8260,13 @@ int cdata_test_list_insert_element_with_existing(
 	int result                                  = 0;
 
 #if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
-	libcdata_list_t *list2                     = NULL;
-	libcdata_list_element_t *element6          = NULL;
-	libcdata_list_element_t *element7          = NULL;
-	libcdata_list_element_t *list_element      = NULL;
-	intptr_t *value_ptr                        = NULL;
-	int *value7                                = NULL;
-	int element_index                          = 0;
+	libcdata_list_t *list2                      = NULL;
+	libcdata_list_element_t *element6           = NULL;
+	libcdata_list_element_t *element7           = NULL;
+	libcdata_list_element_t *list_element       = NULL;
+	intptr_t *value_ptr                         = NULL;
+	int *value7                                 = NULL;
+	int element_index                           = 0;
 #endif
 
 	/* Initialize test
@@ -9145,7 +9156,8 @@ int cdata_test_list_insert_element_with_existing(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_rdlock failing in libcdata_list_element_get_elements */
+	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_rdlock failing in libcdata_list_element_get_elements
+	 */
 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
 
 	result = libcdata_list_insert_element_with_existing(
@@ -9197,7 +9209,8 @@ int cdata_test_list_insert_element_with_existing(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_rdlock failing in libcdata_list_element_get_value */
+	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_rdlock failing in libcdata_list_element_get_value
+	 */
 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 1;
 
 	result = libcdata_list_insert_element_with_existing(
@@ -9249,7 +9262,8 @@ int cdata_test_list_insert_element_with_existing(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element */
+	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_wrlock failing in libcdata_list_element_set_previous_element
+	 */
 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 1;
 
 	result = libcdata_list_insert_element_with_existing(
@@ -9401,7 +9415,8 @@ int cdata_test_list_insert_element_with_existing(
 	 "error",
 	 error );
 
-	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write (insert before existing element) */
+	/* Test libcdata_list_insert_element_with_existing with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write (insert before existing element)
+	 */
 	cdata_test_pthread_rwlock_unlock_attempts_before_fail = 9;
 
 	result = libcdata_list_insert_element_with_existing(
@@ -10713,7 +10728,7 @@ int cdata_test_list_insert_value_with_existing(
 	/* Allocate a new value for an existing list element value
 	 */
 	duplicate_value3 = (int *) memory_allocate(
-	                         sizeof( int ) );
+	                            sizeof( int ) );
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "duplicate_value3",
@@ -11810,8 +11825,9 @@ int cdata_test_list_remove_element(
 
 	value4 = NULL;
 
-/* TODO fix test */
-#ifdef TODO
+	/* TODO fix test
+	 */
+#if defined( TODO )
 	result = libcdata_list_remove_element(
 	          list,
 	          element4,

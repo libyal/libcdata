@@ -75,7 +75,8 @@ int libcdata_btree_free(
             libcerror_error_t **error ),
      libcerror_error_t **error );
 
-/* TODO clone function */
+/* TODO clone function
+ */
 
 LIBCDATA_EXTERN \
 int libcdata_btree_get_number_of_values(

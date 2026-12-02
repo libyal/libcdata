@@ -35,8 +35,8 @@
 #include "cdata_test_rwlock.h"
 #include "cdata_test_unused.h"
 
-#include "../libcdata/libcdata_range_list.h"
 #include "../libcdata/libcdata_list_element.h"
+#include "../libcdata/libcdata_range_list.h"
 
 int cdata_test_range_list_value_free_function_return_value  = 1;
 int cdata_test_range_list_value_clone_function_return_value = 1;
@@ -698,7 +698,7 @@ int cdata_test_range_list_empty(
 	int result                        = 0;
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
-	libcdata_list_element_t *element     = NULL;
+	libcdata_list_element_t *element  = NULL;
 	int *value2                       = NULL;
 #endif
 
@@ -1019,9 +1019,9 @@ int cdata_test_range_list_empty(
 		 * was already freed. Detach and free it.
 		 */
 		result = libcdata_list_element_set_previous_element(
-			  element,
-			  NULL,
-			  &error );
+		          element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1033,9 +1033,9 @@ int cdata_test_range_list_empty(
 		 error );
 
 		result = libcdata_list_element_set_next_element(
-			  element,
-			  NULL,
-			  &error );
+		          element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1047,9 +1047,9 @@ int cdata_test_range_list_empty(
 		 error );
 
 		result = libcdata_list_element_free(
-			  &element,
-			  NULL,
-			  &error );
+		          &element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1176,9 +1176,9 @@ int cdata_test_range_list_empty(
 		 * was already freed. Detach and free it.
 		 */
 		result = libcdata_list_element_set_previous_element(
-			  element,
-			  NULL,
-			  &error );
+		          element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1190,9 +1190,9 @@ int cdata_test_range_list_empty(
 		 error );
 
 		result = libcdata_list_element_set_next_element(
-			  element,
-			  NULL,
-			  &error );
+		          element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1204,9 +1204,9 @@ int cdata_test_range_list_empty(
 		 error );
 
 		result = libcdata_list_element_free(
-			  &element,
-			  NULL,
-			  &error );
+		          &element,
+		          NULL,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -1852,6 +1852,93 @@ int cdata_test_range_list_clone(
 		 &error );
 	}
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
+
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+
+	/* Test libcdata_range_list_clone with corrupted number of elements
+	 */
+	( (libcdata_internal_range_list_t *) source_range_list )->number_of_elements += 1;
+
+	result = libcdata_range_list_clone(
+	          &destination_range_list,
+	          source_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t **, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_clone_function,
+	          &error );
+
+	( (libcdata_internal_range_list_t *) source_range_list )->number_of_elements -= 1;
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "destination_range_list",
+	 destination_range_list );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
+
+	/* Test libcdata_range_list_clone with empty range list
+	 */
+	result = libcdata_range_list_empty(
+	          source_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_clone(
+	          &destination_range_list,
+	          source_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t **, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_clone_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_range_list",
+	 destination_range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_free(
+	          &destination_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "destination_range_list",
+	 destination_range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Clean up
 	 */
@@ -5643,14 +5730,15 @@ on_error:
 int cdata_test_internal_range_list_insert_element_after_element(
      void )
 {
-	libcdata_list_element_t *element1           = NULL;
-	libcdata_list_element_t *element2           = NULL;
-	libcdata_list_element_t *element3           = NULL;
-	libcdata_list_element_t *range_list_element = NULL;
-	libcdata_range_list_t *range_list           = NULL;
+	libcdata_list_element_t *element1                   = NULL;
+	libcdata_list_element_t *element2                   = NULL;
+	libcdata_list_element_t *element3                   = NULL;
+	libcdata_list_element_t *range_list_element         = NULL;
+	libcdata_range_list_t *range_list                   = NULL;
 	libcdata_internal_range_list_t *internal_range_list = NULL;
-	libcerror_error_t *error                    = NULL;
-	int result                                  = 0;
+	libcerror_error_t *error                            = NULL;
+	int number_of_elements                              = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -5880,6 +5968,53 @@ int cdata_test_internal_range_list_insert_element_after_element(
 	internal_range_list->last_element = element2;
 
 	element2 = NULL;
+
+	/* Test libcdata_internal_range_list_insert_element_after_element with corrupted empty range list
+	 */
+	number_of_elements                      = internal_range_list->number_of_elements;
+	internal_range_list->number_of_elements = 0;
+
+	result = libcdata_internal_range_list_insert_element_after_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_element,
+	          element3,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_range_list->first_element = NULL;
+
+	result = libcdata_internal_range_list_insert_element_after_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_element,
+	          element3,
+	          &error );
+
+	internal_range_list->first_element      = range_list_element;
+	internal_range_list->number_of_elements = number_of_elements;
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 	/* Test libcdata_internal_range_list_insert_element_after_element with pthread_rwlock_rdlock failing in libcdata_list_element_get_next_element
 	 */
@@ -6433,6 +6568,7 @@ int cdata_test_internal_range_list_insert_value_after_element(
 		 &error );
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
+
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 	/* Test libcdata_internal_range_list_insert_value_after_element with pthread_rwlock_wrlock failing in libcdata_list_element_set_value
 	 */
@@ -7762,6 +7898,38 @@ int cdata_test_range_list_insert_range(
 		 &error );
 	}
 	/* Test libcdata_range_list_insert_range with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
+	 * after a merged range
+	 */
+	cdata_test_pthread_rwlock_unlock_attempts_before_fail = 9;
+
+	result = libcdata_range_list_insert_range(
+	          range_list,
+	          0,
+	          16,
+	          (intptr_t *) value5,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          &error );
+
+	if( cdata_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libcdata_range_list_insert_range with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_write
 	 * after a newly inserted range
 	 */
 	/* Note that libcdata_range_list_free will also call pthread_rwlock_unlock
@@ -8212,13 +8380,15 @@ int cdata_test_range_list_insert_range_list(
 
 	/* Clean up
 	 */
-/* TODO check what is leaking error */
+	/* TODO check what is leaking error
+	 */
 	if( error != NULL )
 	{
 		libcerror_error_free(
 		 &error );
 	}
-/* TODO replace NULL by (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function, */
+	/* TODO replace NULL by (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	 */
 	result = libcdata_range_list_free(
 	          &range_list1,
 	          NULL,
@@ -8669,6 +8839,89 @@ int cdata_test_range_list_remove_range(
 	}
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
+	/* Test libcdata_range_list_remove_range starting before an existing range
+	 */
+	result = libcdata_range_list_empty(
+	          range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	value1 = (int *) memory_allocate(
+	                  sizeof( int ) );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "value1",
+	 value1 );
+
+	*value1 = 1;
+
+	result = libcdata_range_list_insert_range(
+	          range_list,
+	          32,
+	          32,
+	          (intptr_t *) value1,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	value1 = NULL;
+
+	/* Remove range completely before existing range
+	 */
+	result = libcdata_range_list_remove_range(
+	          range_list,
+	          0,
+	          16,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t **, intptr_t *, uint64_t, libcerror_error_t **)) &cdata_test_range_list_value_split_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Remove range starting before and overlapping existing range
+	 */
+	result = libcdata_range_list_remove_range(
+	          range_list,
+	          0,
+	          48,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          (int (*)(intptr_t **, intptr_t *, uint64_t, libcerror_error_t **)) &cdata_test_range_list_value_split_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Clean up
 	 */
 	result = libcdata_range_list_free(
@@ -8720,13 +8973,13 @@ on_error:
 int cdata_test_internal_range_list_remove_shrink_range(
      void )
 {
-	libcdata_list_element_t *list_element        = NULL;
-	libcdata_range_list_t *range_list            = NULL;
+	libcdata_list_element_t *list_element         = NULL;
+	libcdata_range_list_t *range_list             = NULL;
 	libcdata_range_list_value_t *range_list_value = NULL;
-	libcerror_error_t *error                     = NULL;
-	int *value1                                  = NULL;
-	int *value2                                  = NULL;
-	int result                                   = 0;
+	libcerror_error_t *error                      = NULL;
+	int *value1                                   = NULL;
+	int *value2                                   = NULL;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */
@@ -9118,13 +9371,13 @@ on_error:
 int cdata_test_internal_range_list_remove_split_range(
      void )
 {
-	libcdata_list_element_t *list_element        = NULL;
-	libcdata_range_list_t *range_list            = NULL;
+	libcdata_list_element_t *list_element         = NULL;
+	libcdata_range_list_t *range_list             = NULL;
 	libcdata_range_list_value_t *range_list_value = NULL;
-	libcerror_error_t *error                     = NULL;
-	int *value1                                  = NULL;
-	int *value2                                  = NULL;
-	int result                                   = 0;
+	libcerror_error_t *error                      = NULL;
+	int *value1                                   = NULL;
+	int *value2                                   = NULL;
+	int result                                    = 0;
 
 	/* Initialize test
 	 */
@@ -10206,7 +10459,7 @@ int cdata_test_internal_range_list_get_element_at_offset(
 	libcdata_list_element_t *list_element = NULL;
 	libcdata_range_list_t *range_list     = NULL;
 	libcerror_error_t *error              = NULL;
-	intptr_t *element_value                = NULL;
+	intptr_t *element_value               = NULL;
 	int *value1                           = NULL;
 	int *value2                           = NULL;
 	int *value3                           = NULL;
@@ -10622,6 +10875,7 @@ int cdata_test_internal_range_list_get_value_by_index(
 	libcdata_range_list_t *range_list             = NULL;
 	libcdata_range_list_value_t *range_list_value = NULL;
 	libcerror_error_t *error                      = NULL;
+	intptr_t *element_value                       = NULL;
 	int *value1                                   = NULL;
 	int *value2                                   = NULL;
 	int *value3                                   = NULL;
@@ -10756,7 +11010,8 @@ int cdata_test_internal_range_list_get_value_by_index(
 	 "error",
 	 error );
 
-/* TODO compare element value */
+	/* TODO compare element value
+	 */
 
 	/* Test error cases
 	 */
@@ -10811,6 +11066,38 @@ int cdata_test_internal_range_list_get_value_by_index(
 	          1,
 	          NULL,
 	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "range_list_value",
+	 range_list_value );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libcdata_internal_range_list_get_value_by_index with missing range list value
+	 */
+	element_value = ( (libcdata_internal_list_element_t *) ( (libcdata_internal_range_list_t *) range_list )->first_element )->value;
+
+	( (libcdata_internal_list_element_t *) ( (libcdata_internal_range_list_t *) range_list )->first_element )->value = NULL;
+
+	result = libcdata_internal_range_list_get_value_by_index(
+	          (libcdata_internal_range_list_t *) range_list,
+	          0,
+	          &range_list_value,
+	          &error );
+
+	( (libcdata_internal_list_element_t *) ( (libcdata_internal_range_list_t *) range_list )->first_element )->value = element_value;
+
+	element_value = NULL;
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -11056,7 +11343,8 @@ int cdata_test_internal_range_list_get_value_at_offset(
 	 "error",
 	 error );
 
-/* TODO compare element value */
+	/* TODO compare element value
+	 */
 
 	range_list_value = NULL;
 
@@ -11245,7 +11533,7 @@ int cdata_test_range_list_get_range_by_index(
 	libcdata_range_list_t *range_list = NULL;
 	libcdata_list_element_t *element  = NULL;
 	libcerror_error_t *error          = NULL;
-	intptr_t *element_value            = NULL;
+	intptr_t *element_value           = NULL;
 	intptr_t *value                   = NULL;
 	int *value1                       = NULL;
 	int *value2                       = NULL;
@@ -11879,7 +12167,8 @@ int cdata_test_range_list_get_range_at_offset(
 	 "error",
 	 error );
 
-/* TODO compare element value */
+	/* TODO compare element value
+	 */
 
 	result = libcdata_range_list_get_range_at_offset(
 	          range_list,
@@ -13413,7 +13702,7 @@ int cdata_test_internal_range_list_free_element(
 	/* Clean up
 	 */
 	result = libcdata_internal_range_list_free_element(
-		 (libcdata_internal_range_list_t *) range_list,
+	          (libcdata_internal_range_list_t *) range_list,
 	          &element,
 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
 	          &error );
@@ -13462,7 +13751,7 @@ on_error:
 		libcdata_internal_range_list_free_element(
 		 (libcdata_internal_range_list_t *) range_list,
 		 &element,
-	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
 		 NULL );
 	}
 	if( range_list != NULL )
@@ -13687,9 +13976,9 @@ int cdata_test_internal_range_list_remove_range_value(
 		 &error );
 
 		result = libcdata_internal_range_list_remove_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 element,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          element,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13701,10 +13990,10 @@ int cdata_test_internal_range_list_remove_range_value(
 		 error );
 
 		result = libcdata_internal_range_list_free_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 &element,
-		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          &element,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13789,9 +14078,9 @@ int cdata_test_internal_range_list_remove_range_value(
 		}
 
 		result = libcdata_internal_range_list_remove_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 element,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          element,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13803,10 +14092,10 @@ int cdata_test_internal_range_list_remove_range_value(
 		 error );
 
 		result = libcdata_internal_range_list_free_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 &element,
-		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          &element,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13836,10 +14125,10 @@ int cdata_test_internal_range_list_remove_range_value(
 		 &error );
 
 		result = libcdata_internal_range_list_free_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 &element,
-		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          &element,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13924,9 +14213,9 @@ int cdata_test_internal_range_list_remove_range_value(
 		}
 
 		result = libcdata_internal_range_list_remove_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 element,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          element,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -13938,10 +14227,10 @@ int cdata_test_internal_range_list_remove_range_value(
 		 error );
 
 		result = libcdata_internal_range_list_free_element(
-		 (libcdata_internal_range_list_t *) range_list,
-		 &element,
-		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
-		 &error );
+		          (libcdata_internal_range_list_t *) range_list,
+		          &element,
+		          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -14106,14 +14395,14 @@ on_error:
 int cdata_test_internal_range_list_merge_range(
      void )
 {
-	libcdata_list_element_t *element2           = NULL;
-	libcdata_list_element_t *list_element       = NULL;
-	libcdata_range_list_t *range_list           = NULL;
+	libcdata_list_element_t *element2              = NULL;
+	libcdata_list_element_t *list_element          = NULL;
+	libcdata_range_list_t *range_list              = NULL;
 	libcdata_range_list_value_t *range_list_value2 = NULL;
-	libcerror_error_t *error                    = NULL;
-	int *value1                                 = NULL;
-	int *value2                                 = NULL;
-	int result                                  = 0;
+	libcerror_error_t *error                       = NULL;
+	int *value1                                    = NULL;
+	int *value2                                    = NULL;
+	int result                                     = 0;
 
 	/* Initialize test
 	 */
@@ -14301,16 +14590,16 @@ int cdata_test_internal_range_list_merge_range(
 	 * which has no value and a range which needs to extend the start and end
 	 */
 	range_list_value2 = (libcdata_range_list_value_t *) memory_allocate(
-	                         sizeof( libcdata_range_list_value_t ) );
+	                                                     sizeof( libcdata_range_list_value_t ) );
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "range_list_value2",
 	 range_list_value2 );
 
 	if( memory_set(
-	      range_list_value2,
-	      0,
-	      sizeof( libcdata_range_list_value_t ) ) == NULL )
+	     range_list_value2,
+	     0,
+	     sizeof( libcdata_range_list_value_t ) ) == NULL )
 	{
 		memory_free(
 		 range_list_value2 );
@@ -14487,1213 +14776,1213 @@ on_error:
 int cdata_test_internal_range_list_merge_overlapping_ranges(
      void )
 {
-	libcdata_list_element_t *element2             = NULL;
-	libcdata_list_element_t *element3             = NULL;
-	libcdata_list_element_t *list_element         = NULL;
-	libcdata_range_list_t *backup_range_list      = NULL;
-	libcdata_range_list_t *range_list             = NULL;
+	libcdata_list_element_t *element2              = NULL;
+	libcdata_list_element_t *element3              = NULL;
+	libcdata_list_element_t *list_element          = NULL;
+	libcdata_range_list_t *backup_range_list       = NULL;
+	libcdata_range_list_t *range_list              = NULL;
 	libcdata_range_list_value_t *range_list_value1 = NULL;
 	libcdata_range_list_value_t *range_list_value2 = NULL;
 	libcdata_range_list_value_t *range_list_value3 = NULL;
 	libcdata_range_list_value_t *range_list_value4 = NULL;
-	libcerror_error_t *error                      = NULL;
-	int *value1                                   = NULL;
-	int result                                    = 0;
+	libcerror_error_t *error                       = NULL;
+	int *value1                                    = NULL;
+	int result                                     = 0;
 
- 	/* Initialize test
- 	 */
- 	result = libcdata_range_list_initialize(
- 	          &range_list,
- 	          &error );
+	/* Initialize test
+	 */
+	result = libcdata_range_list_initialize(
+	          &range_list,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list",
- 	 range_list );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list",
+	 range_list );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	result = libcdata_range_list_initialize(
- 	          &backup_range_list,
- 	          &error );
+	result = libcdata_range_list_initialize(
+	          &backup_range_list,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "backup_range_list",
- 	 backup_range_list );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "backup_range_list",
+	 backup_range_list );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	/* Create three range values:
- 	 * - [0,48)    : anchor
- 	 * - [32,80)   : overlaps with the anchor
- 	 * - [100,120) : does not overlap with the anchor
- 	 */
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value1,
- 	          &error );
+	/* Create three range values:
+	 * - [0,48)    : anchor
+	 * - [32,80)   : overlaps with the anchor
+	 * - [100,120) : does not overlap with the anchor
+	 */
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value1,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value1",
- 	 range_list_value1 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value1",
+	 range_list_value1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value1->start = 0;
- 	range_list_value1->end   = 48;
- 	range_list_value1->size  = 48;
+	range_list_value1->start = 0;
+	range_list_value1->end   = 48;
+	range_list_value1->size  = 48;
 
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value1,
- 	          &error );
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value1,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value1 = NULL;
+	range_list_value1 = NULL;
 
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value2,
- 	          &error );
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value2,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value2",
- 	 range_list_value2 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value2",
+	 range_list_value2 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value2->start = 32;
- 	range_list_value2->end   = 80;
- 	range_list_value2->size  = 48;
+	range_list_value2->start = 32;
+	range_list_value2->end   = 80;
+	range_list_value2->size  = 48;
 
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value2,
- 	          &error );
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value2,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value2 = NULL;
+	range_list_value2 = NULL;
 
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value3,
- 	          &error );
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value3",
- 	 range_list_value3 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value3",
+	 range_list_value3 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3->start = 100;
- 	range_list_value3->end   = 120;
- 	range_list_value3->size  = 20;
+	range_list_value3->start = 100;
+	range_list_value3->end   = 120;
+	range_list_value3->size  = 20;
 
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value3,
- 	          &error );
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3 = NULL;
+	range_list_value3 = NULL;
 
- 	result = libcdata_range_list_get_first_element(
- 	          range_list,
- 	          &list_element,
- 	          &error );
+	result = libcdata_range_list_get_first_element(
+	          range_list,
+	          &list_element,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "list_element",
- 	 list_element );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "list_element",
+	 list_element );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	/* Test regular cases
- 	 */
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	/* Test regular cases
+	 */
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	/* Test error cases
- 	 */
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          NULL,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	/* Test error cases
+	 */
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          NULL,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 -1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
- 	libcerror_error_free(
- 	 &error );
+	libcerror_error_free(
+	 &error );
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
- 	 * in the first libcdata_list_element_get_next_element
- 	 */
- 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
+	 * in the first libcdata_list_element_get_next_element
+	 */
+	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
- 	{
- 		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
- 	}
+		libcerror_error_free(
+		 &error );
+	}
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
- 	 * in the libcdata_list_element_get_next_element in the loop
- 	 */
- 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 1;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
+	 * in the libcdata_list_element_get_next_element in the loop
+	 */
+	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 1;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
- 	{
- 		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
- 	}
+		libcerror_error_free(
+		 &error );
+	}
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
- 	 * in libcdata_list_element_get_value of the next element
- 	 */
- 	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 2;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_rdlock failing
+	 * in libcdata_list_element_get_value of the next element
+	 */
+	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 2;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
- 	{
- 		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
- 	}
+		libcerror_error_free(
+		 &error );
+	}
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with a next element
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with a next element
 	 * which has no value
 	 */
- 	result = libcdata_range_list_get_last_element(
- 	          range_list,
- 	          &list_element,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "list_element",
- 	 list_element );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_list_element_initialize(
- 	          &element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "element2",
- 	 element2 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_internal_range_list_append_element(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 -1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "error",
- 	 error );
-
- 	libcerror_error_free(
- 	 &error );
-
- 	result = libcdata_internal_range_list_remove_element(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_list_element_free(
- 	          &element2,
- 	          NULL,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "element2",
- 	 element2 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with an anchor
- 	 * element which has no value and a next element which has a value
- 	 * so that determining the overlap fails
- 	 */
- 	result = libcdata_list_element_initialize(
- 	          &element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "element2",
- 	 element2 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_internal_range_list_append_element(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value4,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value4",
- 	 range_list_value4 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	range_list_value4->start = 2;
- 	range_list_value4->end   = 4;
- 	range_list_value4->size  = 2;
-
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value4,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_get_last_element(
- 	          range_list,
- 	          &element3,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "element3",
- 	 element3 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element2,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 -1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "error",
- 	 error );
-
- 	libcerror_error_free(
- 	 &error );
-
- 	result = libcdata_internal_range_list_remove_element(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element3,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_value_free(
- 	          &range_list_value4,
- 	          NULL,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "range_list_value4",
- 	 range_list_value4 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_list_element_free(
- 	          &element3,
- 	          NULL,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "element3",
- 	 element3 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_internal_range_list_remove_element(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          element2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_list_element_free(
- 	          &element2,
- 	          NULL,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "element2",
- 	 element2 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	/* Free both range lists and (re-)initialize the range lists
- 	 * with a fresh pair of overlapping ranges
- 	 */
- 	result = libcdata_range_list_free(
- 	          &backup_range_list,
- 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "backup_range_list",
- 	 backup_range_list );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_free(
- 	          &range_list,
- 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "range_list",
- 	 range_list );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_initialize(
- 	          &backup_range_list,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "backup_range_list",
- 	 backup_range_list );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_initialize(
- 	          &range_list,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list",
- 	 range_list );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value1,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value1",
- 	 range_list_value1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	range_list_value1->start = 0;
- 	range_list_value1->end   = 48;
- 	range_list_value1->size  = 48;
-
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value1,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	range_list_value1 = NULL;
-
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value2",
- 	 range_list_value2 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	range_list_value2->start = 32;
- 	range_list_value2->end   = 80;
- 	range_list_value2->size  = 48;
-
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value2,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	range_list_value2 = NULL;
-
- 	result = libcdata_range_list_get_first_element(
- 	          range_list,
- 	          &list_element,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "list_element",
- 	 list_element );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
-
- 	result = libcdata_range_list_get_last_element(
- 	          range_list,
- 	          &element3,
- 	          &error );
-
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
-
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "element3",
- 	 element3 );
-
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	result = libcdata_range_list_get_last_element(
+	          range_list,
+	          &list_element,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "list_element",
+	 list_element );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_initialize(
+	          &element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element2",
+	 element2 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_internal_range_list_append_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcdata_internal_range_list_remove_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_free(
+	          &element2,
+	          NULL,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "element2",
+	 element2 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with an anchor
+	 * element which has no value and a next element which has a value
+	 * so that determining the overlap fails
+	 */
+	result = libcdata_list_element_initialize(
+	          &element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element2",
+	 element2 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_internal_range_list_append_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value4,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value4",
+	 range_list_value4 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	range_list_value4->start = 2;
+	range_list_value4->end   = 4;
+	range_list_value4->size  = 2;
+
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value4,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_get_last_element(
+	          range_list,
+	          &element3,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element3",
+	 element3 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element2,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libcdata_internal_range_list_remove_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element3,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_value_free(
+	          &range_list_value4,
+	          NULL,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "range_list_value4",
+	 range_list_value4 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_free(
+	          &element3,
+	          NULL,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "element3",
+	 element3 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_internal_range_list_remove_element(
+	          (libcdata_internal_range_list_t *) range_list,
+	          element2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_list_element_free(
+	          &element2,
+	          NULL,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "element2",
+	 element2 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Free both range lists and (re-)initialize the range lists
+	 * with a fresh pair of overlapping ranges
+	 */
+	result = libcdata_range_list_free(
+	          &backup_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "backup_range_list",
+	 backup_range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_free(
+	          &range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "range_list",
+	 range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_initialize(
+	          &backup_range_list,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "backup_range_list",
+	 backup_range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_initialize(
+	          &range_list,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list",
+	 range_list );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value1,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value1",
+	 range_list_value1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	range_list_value1->start = 0;
+	range_list_value1->end   = 48;
+	range_list_value1->size  = 48;
+
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value1,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	range_list_value1 = NULL;
+
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value2",
+	 range_list_value2 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	range_list_value2->start = 32;
+	range_list_value2->end   = 80;
+	range_list_value2->size  = 48;
+
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value2,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	range_list_value2 = NULL;
+
+	result = libcdata_range_list_get_first_element(
+	          range_list,
+	          &list_element,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "list_element",
+	 list_element );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_range_list_get_last_element(
+	          range_list,
+	          &element3,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element3",
+	 element3 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with malloc failing
- 	 * in libcdata_list_element_initialize in libcdata_internal_range_list_append_value
- 	 */
- 	cdata_test_malloc_attempts_before_fail = 0;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with malloc failing
+	 * in libcdata_list_element_initialize in libcdata_internal_range_list_append_value
+	 */
+	cdata_test_malloc_attempts_before_fail = 0;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_malloc_attempts_before_fail != -1 )
- 	{
- 		cdata_test_malloc_attempts_before_fail = -1;
+	if( cdata_test_malloc_attempts_before_fail != -1 )
+	{
+		cdata_test_malloc_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
- 	}
+		libcerror_error_free(
+		 &error );
+	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_wrlock failing
- 	 * in libcdata_list_element_set_next_element in libcdata_internal_range_list_remove_element
- 	 */
- 	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_wrlock failing
+	 * in libcdata_list_element_set_next_element in libcdata_internal_range_list_remove_element
+	 */
+	cdata_test_pthread_rwlock_wrlock_attempts_before_fail = 2;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
- 	{
- 		cdata_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
+	if( cdata_test_pthread_rwlock_wrlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_wrlock_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
+		libcerror_error_free(
+		 &error );
 
- 		/* Restore the list by removing the element from the list.
+		/* Restore the list by removing the element from the list.
 		 * The range value is part of the backup range list.
 		 */
- 		result = libcdata_internal_range_list_remove_element(
- 		          (libcdata_internal_range_list_t *) range_list,
- 		          element3,
- 		          &error );
+		result = libcdata_internal_range_list_remove_element(
+		          (libcdata_internal_range_list_t *) range_list,
+		          element3,
+		          &error );
 
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 1 );
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 
- 		CDATA_TEST_ASSERT_IS_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 
- 		result = libcdata_list_element_free(
- 		          &element3,
- 		          NULL,
- 		          &error );
+		result = libcdata_list_element_free(
+		          &element3,
+		          NULL,
+		          &error );
 
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 1 );
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
 
- 		CDATA_TEST_ASSERT_IS_NULL(
- 		 "element3",
- 		 element3 );
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "element3",
+		 element3 );
 
- 		CDATA_TEST_ASSERT_IS_NULL(
- 		 "error",
- 		 error );
- 	}
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
 
- 	element3 = NULL;
+	element3 = NULL;
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
- 	/* Create a new overlapping range
- 	 */
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value3,
- 	          &error );
+	/* Create a new overlapping range
+	 */
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value3",
- 	 range_list_value3 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value3",
+	 range_list_value3 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3->start = 32;
- 	range_list_value3->end   = 64;
- 	range_list_value3->size  = 32;
+	range_list_value3->start = 32;
+	range_list_value3->end   = 64;
+	range_list_value3->size  = 32;
 
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value3,
- 	          &error );
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3 = NULL;
+	range_list_value3 = NULL;
 
- 	result = libcdata_range_list_get_last_element(
- 	          range_list,
- 	          &element3,
- 	          &error );
+	result = libcdata_range_list_get_last_element(
+	          range_list,
+	          &element3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "element3",
- 	 element3 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "element3",
+	 element3 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_destroy failing
- 	 * in libcthreads_read_write_lock_free in libcdata_list_element_free
- 	 */
- 	cdata_test_pthread_rwlock_destroy_attempts_before_fail = 0;
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with pthread_rwlock_destroy failing
+	 * in libcthreads_read_write_lock_free in libcdata_list_element_free
+	 */
+	cdata_test_pthread_rwlock_destroy_attempts_before_fail = 0;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_range_list_value_merge_function,
+	          backup_range_list,
+	          &error );
 
- 	if( cdata_test_pthread_rwlock_destroy_attempts_before_fail != -1 )
- 	{
- 		cdata_test_pthread_rwlock_destroy_attempts_before_fail = -1;
+	if( cdata_test_pthread_rwlock_destroy_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_destroy_attempts_before_fail = -1;
 
- 		if( error != NULL )
- 		{
- 			libcerror_error_free(
- 			 &error );
- 		}
- 	}
- 	else
- 	{
- 		CDATA_TEST_ASSERT_EQUAL_INT(
- 		 "result",
- 		 result,
- 		 -1 );
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
 
- 		CDATA_TEST_ASSERT_IS_NOT_NULL(
- 		 "error",
- 		 error );
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
 
- 		libcerror_error_free(
- 		 &error );
- 	}
+		libcerror_error_free(
+		 &error );
+	}
 
- 	element3 = NULL;
+	element3 = NULL;
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
- 	/* Create a new overlapping range
- 	 */
- 	result = libcdata_range_list_value_initialize(
- 	          &range_list_value3,
- 	          &error );
+	/* Create a new overlapping range
+	 */
+	result = libcdata_range_list_value_initialize(
+	          &range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value3",
- 	 range_list_value3 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value3",
+	 range_list_value3 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3->start = 32;
- 	range_list_value3->end   = 64;
- 	range_list_value3->size  = 32;
+	range_list_value3->start = 32;
+	range_list_value3->end   = 64;
+	range_list_value3->size  = 32;
 
- 	result = libcdata_internal_range_list_append_value(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          range_list_value3,
- 	          &error );
+	result = libcdata_internal_range_list_append_value(
+	          (libcdata_internal_range_list_t *) range_list,
+	          range_list_value3,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value3 = NULL;
+	range_list_value3 = NULL;
 
- 	/* Test libcdata_internal_range_list_merge_overlapping_ranges with a failing
+	/* Test libcdata_internal_range_list_merge_overlapping_ranges with a failing
 	 * libcdata_internal_range_list_merge_range in the loop which is caused by
 	 * an invalid value merge function
 	 */
- 	value1 = (int *) memory_allocate(
- 	                  sizeof( int ) );
+	value1 = (int *) memory_allocate(
+	                  sizeof( int ) );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "value1",
- 	 value1 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "value1",
+	 value1 );
 
- 	*value1 = 1;
+	*value1 = 1;
 
- 	result = libcdata_list_element_get_value(
- 	          list_element,
- 	          (intptr_t **) &range_list_value1,
- 	          &error );
+	result = libcdata_list_element_get_value(
+	          list_element,
+	          (intptr_t **) &range_list_value1,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "range_list_value1",
- 	 range_list_value1 );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "range_list_value1",
+	 range_list_value1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	range_list_value1->value = (intptr_t *) value1;
+	range_list_value1->value = (intptr_t *) value1;
 
- 	value1 = NULL;
+	value1 = NULL;
 
- 	result = libcdata_internal_range_list_merge_overlapping_ranges(
- 	          (libcdata_internal_range_list_t *) range_list,
- 	          list_element,
- 	          NULL,
- 	          backup_range_list,
- 	          &error );
+	result = libcdata_internal_range_list_merge_overlapping_ranges(
+	          (libcdata_internal_range_list_t *) range_list,
+	          list_element,
+	          NULL,
+	          backup_range_list,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 -1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
 
- 	CDATA_TEST_ASSERT_IS_NOT_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
 
- 	libcerror_error_free(
- 	 &error );
+	libcerror_error_free(
+	 &error );
 
- 	/* Clean up
- 	 */
- 	result = libcdata_range_list_free(
- 	          &backup_range_list,
- 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 	          &error );
+	/* Clean up
+	 */
+	result = libcdata_range_list_free(
+	          &backup_range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "backup_range_list",
- 	 backup_range_list );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "backup_range_list",
+	 backup_range_list );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	result = libcdata_range_list_free(
- 	          &range_list,
- 	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 	          &error );
+	result = libcdata_range_list_free(
+	          &range_list,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+	          &error );
 
- 	CDATA_TEST_ASSERT_EQUAL_INT(
- 	 "result",
- 	 result,
- 	 1 );
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "range_list",
- 	 range_list );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "range_list",
+	 range_list );
 
- 	CDATA_TEST_ASSERT_IS_NULL(
- 	 "error",
- 	 error );
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
- 	return( 1 );
+	return( 1 );
 
 on_error:
- 	if( error != NULL )
- 	{
- 		libcerror_error_free(
- 		 &error );
- 	}
- 	if( value1 != NULL )
- 	{
- 		memory_free(
- 		 value1 );
- 	}
- 	if( range_list_value4 != NULL )
- 	{
- 		libcdata_range_list_value_free(
- 		 &range_list_value4,
- 		 NULL,
- 		 NULL );
- 	}
- 	if( element3 != NULL )
- 	{
- 		libcdata_list_element_free(
- 		 &element3,
- 		 NULL,
- 		 NULL );
- 	}
- 	if( element2 != NULL )
- 	{
- 		libcdata_list_element_free(
- 		 &element2,
- 		 NULL,
- 		 NULL );
- 	}
- 	if( backup_range_list != NULL )
- 	{
- 		libcdata_range_list_free(
- 		 &backup_range_list,
- 		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 		 NULL );
- 	}
- 	if( range_list != NULL )
- 	{
- 		libcdata_range_list_free(
- 		 &range_list,
- 		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
- 		 NULL );
- 	}
- 	return( 0 );
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( value1 != NULL )
+	{
+		memory_free(
+		 value1 );
+	}
+	if( range_list_value4 != NULL )
+	{
+		libcdata_range_list_value_free(
+		 &range_list_value4,
+		 NULL,
+		 NULL );
+	}
+	if( element3 != NULL )
+	{
+		libcdata_list_element_free(
+		 &element3,
+		 NULL,
+		 NULL );
+	}
+	if( element2 != NULL )
+	{
+		libcdata_list_element_free(
+		 &element2,
+		 NULL,
+		 NULL );
+	}
+	if( backup_range_list != NULL )
+	{
+		libcdata_range_list_free(
+		 &backup_range_list,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		 NULL );
+	}
+	if( range_list != NULL )
+	{
+		libcdata_range_list_free(
+		 &range_list,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_range_list_value_free_function,
+		 NULL );
+	}
+	return( 0 );
 }
 
 /* Tests the libcdata_internal_range_list_insert_range_revert_merge function
@@ -16326,7 +16615,7 @@ on_error:
 int cdata_test_internal_range_list_insert_range_merge(
      void )
 {
-	libcdata_list_element_t *list_element = NULL;
+	libcdata_list_element_t *list_element    = NULL;
 	libcdata_range_list_t *backup_range_list = NULL;
 	libcdata_range_list_t *range_list        = NULL;
 	libcerror_error_t *error                 = NULL;
@@ -16725,8 +17014,8 @@ int cdata_test_range_list_spanning_range(
 	int *value1                       = NULL;
 	int *value2                       = NULL;
 	int *value3                       = NULL;
-	libcdata_list_element_t *element = NULL;
-	intptr_t *element_value          = NULL;
+	libcdata_list_element_t *element  = NULL;
+	intptr_t *element_value           = NULL;
 	uint64_t range_size               = 0;
 	uint64_t range_start              = 0;
 	int result                        = 0;

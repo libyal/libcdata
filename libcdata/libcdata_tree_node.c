@@ -255,7 +255,7 @@ int libcdata_internal_tree_node_free(
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
 					 "%s: unable to free value.",
-					function );
+					 function );
 
 					result = -1;
 				}
@@ -656,7 +656,7 @@ int libcdata_tree_node_clone(
 		 function );
 
 		libcdata_internal_tree_node_free(
-		 (libcdata_internal_tree_node_t **) &destination_sub_node,
+		 &internal_destination_node,
 		 value_free_function,
 		 NULL );
 
@@ -1786,7 +1786,7 @@ int libcdata_tree_node_get_sub_nodes(
      libcerror_error_t **error )
 {
 	libcdata_internal_tree_node_t *internal_node = NULL;
-	static char *function                        = "libcdata_tree_node_sub_get_nodes";
+	static char *function                        = "libcdata_tree_node_get_sub_nodes";
 
 	if( node == NULL )
 	{
@@ -2575,7 +2575,7 @@ int libcdata_internal_tree_node_insert_node_find_sub_node(
 			 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 			 "%s: unsupported value compare function return value: %d.",
 			 function,
-			 result );
+			 compare_result );
 
 			return( -1 );
 		}
@@ -3645,28 +3645,6 @@ int libcdata_tree_node_remove_node(
 
 		return( -1 );
 	}
-	if( internal_node->first_sub_node == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: invalid node - missing first sub node.",
-		 function );
-
-		return( -1 );
-	}
-	if( internal_node->last_sub_node == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: invalid node - missing last sub node.",
-		 function );
-
-		return( -1 );
-	}
 	if( libcdata_tree_node_get_nodes(
 	     sub_node_to_remove,
 	     &parent_node,
@@ -4254,10 +4232,11 @@ int libcdata_tree_node_get_leaf_node_list(
 on_error:
 	if( leaf_node_list_created_in_node != 0 )
 	{
-		if( *leaf_node_list == NULL )
+		if( *leaf_node_list != NULL )
 		{
-			libcdata_list_initialize(
+			libcdata_list_free(
 			 leaf_node_list,
+			 NULL,
 			 NULL );
 		}
 	}

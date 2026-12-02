@@ -36,15 +36,15 @@ enum LIBCDATA_COMPARE_DEFINITIONS
 {
 	/* The first value is less than the second value
 	 */
-        LIBCDATA_COMPARE_LESS,
+	LIBCDATA_COMPARE_LESS,
 
 	/* The first and second values are equal
 	 */
-        LIBCDATA_COMPARE_EQUAL,
+	LIBCDATA_COMPARE_EQUAL,
 
 	/* The first value is greater than the second value
 	 */
-        LIBCDATA_COMPARE_GREATER
+	LIBCDATA_COMPARE_GREATER
 };
 
 /* The insert flag definitions

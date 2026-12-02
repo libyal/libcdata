@@ -594,9 +594,9 @@ int cdata_test_list_element_get_parent_list(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -755,9 +755,9 @@ int cdata_test_list_element_set_parent_list(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -935,9 +935,9 @@ int cdata_test_list_element_get_previous_element(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1096,9 +1096,9 @@ int cdata_test_list_element_set_previous_element(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1274,9 +1274,9 @@ int cdata_test_list_element_get_next_element(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1435,9 +1435,9 @@ int cdata_test_list_element_set_next_element(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1637,9 +1637,9 @@ int cdata_test_list_element_get_elements(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1803,9 +1803,9 @@ int cdata_test_list_element_set_elements(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1981,9 +1981,9 @@ int cdata_test_list_element_get_value(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -2142,9 +2142,9 @@ int cdata_test_list_element_set_value(
 	/* Clean up
 	 */
 	result = libcdata_list_element_free(
-		  &list_element,
-		  &cdata_test_list_element_value_free_function,
-		  &error );
+	          &list_element,
+	          &cdata_test_list_element_value_free_function,
+	          &error );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "result",

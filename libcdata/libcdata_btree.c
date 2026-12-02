@@ -255,7 +255,8 @@ int libcdata_btree_free(
 	return( result );
 }
 
-/* TODO add clone function ? */
+/* TODO add clone function ?
+ */
 
 /* Retrieves the number of values in the tree
  * Returns 1 if successful or -1 on error
@@ -603,8 +604,9 @@ int libcdata_btree_insert_value(
 
 			return( -1 );
 		}
-/* TODO do merge of upper node with its parent node */
-/* TODO loop until number_of_values_list_elements < internal_tree->maximum_number_of_values */
+		/* TODO do merge of upper node with its parent node
+		 * TODO loop until number_of_values_list_elements < internal_tree->maximum_number_of_values
+		 */
 
 		/* Make sure existing list element updated after the split
 		 */

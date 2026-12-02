@@ -1286,7 +1286,7 @@ on_error:
 	{
 		libcdata_array_free(
 		 (libcdata_array_t **) &internal_array,
-	         (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
 		 NULL );
 	}
 	return( 0 );
@@ -1638,7 +1638,7 @@ on_error:
 	{
 		libcdata_array_free(
 		 &array,
-	         (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
 		 NULL );
 	}
 	return( 0 );
@@ -1908,7 +1908,8 @@ int cdata_test_array_clone(
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
 
-/* TODO: Test libcdata_array_initialize returning NULL destination_array */
+	/* TODO: Test libcdata_array_initialize returning NULL destination_array
+	 */
 
 	/* Test libcdata_array_clone with entry_clone_function failing
 	 */
@@ -2227,6 +2228,66 @@ int cdata_test_internal_array_resize(
 	libcerror_error_free(
 	 &error );
 
+	/* Test libcdata_internal_array_resize growing with number_of_allocated_entries < 16
+	 */
+	result = libcdata_array_initialize(
+	          &shrink_array,
+	          0,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "shrink_array",
+	 shrink_array );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	( (libcdata_internal_array_t *) shrink_array )->number_of_allocated_entries = 0;
+
+	result = libcdata_internal_array_resize(
+	          (libcdata_internal_array_t *) shrink_array,
+	          4,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "number_of_allocated_entries",
+	 ( (libcdata_internal_array_t *) shrink_array )->number_of_allocated_entries,
+	 16 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_array_free(
+	          &shrink_array,
+	          NULL,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "shrink_array",
+	 shrink_array );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test libcdata_internal_array_resize with shrinking an array with entries
 	 * and no entry free function
 	 */
@@ -2262,10 +2323,10 @@ int cdata_test_internal_array_resize(
 		*entry_value = value;
 
 		result = libcdata_array_append_entry(
-		              shrink_array,
-		              &entry_index,
-		              (intptr_t *) entry_value,
-		              &error );
+		          shrink_array,
+		          &entry_index,
+		          (intptr_t *) entry_value,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -2347,10 +2408,10 @@ int cdata_test_internal_array_resize(
 		*entry_value = value;
 
 		result = libcdata_array_append_entry(
-		              shrink_array,
-		              &entry_index,
-		              (intptr_t *) entry_value,
-		              &error );
+		          shrink_array,
+		          &entry_index,
+		          (intptr_t *) entry_value,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -2488,10 +2549,10 @@ int cdata_test_internal_array_resize(
 		*entry_value = value;
 
 		result = libcdata_array_append_entry(
-		              shrink_array,
-		              &entry_index,
-		              (intptr_t *) entry_value,
-		              &error );
+		          shrink_array,
+		          &entry_index,
+		          (intptr_t *) entry_value,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -2681,10 +2742,10 @@ int cdata_test_array_resize(
 	cdata_test_realloc_attempts_before_fail = 0;
 
 	result = libcdata_array_resize(
-		  array,
-		  64,
-		  (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
-		  &error );
+	          array,
+	          64,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &cdata_test_array_entry_free_function,
+	          &error );
 
 	if( cdata_test_realloc_attempts_before_fail != -1 )
 	{
@@ -2932,7 +2993,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -2956,7 +3017,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -2980,7 +3041,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3021,7 +3082,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3045,7 +3106,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3069,7 +3130,7 @@ int cdata_test_array_reserve(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3598,7 +3659,7 @@ int cdata_test_array_get_entry_by_index(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3910,7 +3971,7 @@ int cdata_test_array_get_entry_by_value(
 
 	CDATA_TEST_ASSERT_IS_NOT_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "*entry_value",
@@ -3950,7 +4011,7 @@ int cdata_test_array_get_entry_by_value(
 
 	CDATA_TEST_ASSERT_IS_NULL(
 	 "entry_value",
-	 entry_value )
+	 entry_value );
 
 	CDATA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -4765,7 +4826,8 @@ int cdata_test_array_prepend_entry(
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
-/* TODO set up the proper conditions so libcdata_internal_array_resize will fail */
+	/* TODO set up the proper conditions so libcdata_internal_array_resize will fail
+	 */
 
 	/* Test libcdata_array_prepend_entry with realloc failing in libcdata_internal_array_resize
 	 */
@@ -4866,7 +4928,7 @@ int cdata_test_array_prepend_entry(
 	     resize_value++ )
 	{
 		entry_value = (int *) memory_allocate(
-		                  sizeof( int ) );
+		                       sizeof( int ) );
 
 		CDATA_TEST_ASSERT_IS_NOT_NULL(
 		 "entry_value",
@@ -4875,10 +4937,10 @@ int cdata_test_array_prepend_entry(
 		*entry_value = resize_value;
 
 		result = libcdata_array_append_entry(
-		              resize_array,
-		              &entry_index,
-		              (intptr_t *) entry_value,
-		              &error );
+		          resize_array,
+		          &entry_index,
+		          (intptr_t *) entry_value,
+		          &error );
 
 		CDATA_TEST_ASSERT_EQUAL_INT(
 		 "result",
@@ -5473,7 +5535,8 @@ int cdata_test_array_append_entry(
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
-/* TODO set up the proper conditions so libcdata_internal_array_resize will fail */
+	/* TODO set up the proper conditions so libcdata_internal_array_resize will fail
+	 */
 
 	/* Test libcdata_array_append_entry with realloc failing in libcdata_internal_array_resize
 	 */
@@ -6570,7 +6633,8 @@ int cdata_test_array_insert_entry(
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
-/* TODO set up the proper conditions so libcdata_internal_array_resize will fail */
+	/* TODO set up the proper conditions so libcdata_internal_array_resize will fail
+	 */
 
 	/* Test libcdata_array_insert_entry with realloc failing in libcdata_internal_array_resize
 	 */
@@ -6815,10 +6879,10 @@ int cdata_test_array_insert_entry(
 			*unlock_insert_value = resize_value;
 
 			result = libcdata_array_append_entry(
-			              resize_array,
-			              &entry_index,
-			              (intptr_t *) unlock_insert_value,
-			              &error );
+			          resize_array,
+			          &entry_index,
+			          (intptr_t *) unlock_insert_value,
+			          &error );
 
 			CDATA_TEST_ASSERT_EQUAL_INT(
 			 "result",

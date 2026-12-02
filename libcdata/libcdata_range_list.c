@@ -3960,7 +3960,8 @@ int libcdata_internal_range_list_get_element_at_offset(
 
 		return( -1 );
 	}
-/* TODO add optimization using current element */
+	/* TODO add optimization using current element
+	 */
 	range_list_element = internal_range_list->first_element;
 
 	for( element_index = 0;
@@ -4080,13 +4081,13 @@ int libcdata_internal_range_list_get_value_by_index(
 
 		return( -1 );
 	}
-	if( range_list_value == NULL )
+	if( *range_list_value == NULL )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: missing range list value: %d .",
+		 "%s: missing range list value: %d.",
 		 function,
 		 element_index );
 
@@ -4524,7 +4525,8 @@ int libcdata_range_list_range_is_present(
 		return( -1 );
 	}
 #endif
-/* TODO add optimization using current element */
+	/* TODO add optimization using current element
+	 */
 	list_element = internal_range_list->first_element;
 
 	for( element_index = 0;
@@ -4680,7 +4682,8 @@ int libcdata_range_list_range_has_overlapping_range(
 		return( -1 );
 	}
 #endif
-/* TODO add optimization using current element */
+	/* TODO add optimization using current element
+	 */
 	list_element = internal_range_list->first_element;
 
 	for( element_index = 0;

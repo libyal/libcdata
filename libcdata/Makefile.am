@@ -36,9 +36,9 @@ libcdata_la_LIBADD = \
 libcdata_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libcdata_definitions.h.in \
 	libcdata.rc \
-	libcdata.rc.in
+	libcdata.rc.in \
+	libcdata_definitions.h.in
 
 DISTCLEANFILES = \
 	libcdata_definitions.h \

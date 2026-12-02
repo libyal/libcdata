@@ -129,7 +129,7 @@ int cdata_test_btree_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 6;
+	int number_of_malloc_fail_tests = 7;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -815,7 +815,7 @@ int cdata_test_btree_get_value_by_index(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "value",
-	 *( int * ) test_value,
+	 *(int *) test_value,
 	 26 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -843,7 +843,7 @@ int cdata_test_btree_get_value_by_index(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "value",
-	 *( int * ) test_value,
+	 *(int *) test_value,
 	 5 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -869,7 +869,7 @@ int cdata_test_btree_get_value_by_index(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "value",
-	 *( int * ) test_value,
+	 *(int *) test_value,
 	 1 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -1152,7 +1152,7 @@ int cdata_test_btree_get_value_by_value(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "existing_value",
-	 *( int * ) existing_value,
+	 *(int *) existing_value,
 	 1 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -1187,7 +1187,7 @@ int cdata_test_btree_get_value_by_value(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "existing_value",
-	 *( int * ) existing_value,
+	 *(int *) existing_value,
 	 5 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -1220,7 +1220,7 @@ int cdata_test_btree_get_value_by_value(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "existing_value",
-	 *( int * ) existing_value,
+	 *(int *) existing_value,
 	 26 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -1528,7 +1528,8 @@ int cdata_test_btree_insert_value(
 	 "error",
 	 error );
 
-	/* Test regular cases */
+	/* Test regular cases
+	 */
 
 	/* Insert the test values so the root node is split into sub nodes
 	 */
@@ -1603,7 +1604,7 @@ int cdata_test_btree_insert_value(
 
 	CDATA_TEST_ASSERT_EQUAL_INT(
 	 "existing_value",
-	 *( int * ) existing_value,
+	 *(int *) existing_value,
 	 5 );
 
 	CDATA_TEST_ASSERT_IS_NULL(
@@ -2416,6 +2417,110 @@ int cdata_test_btree_insert_value(
 	existing_value = NULL;
 
 	/* Test libcdata_btree_insert_value with pthread_rwlock_rdlock failing
+	 * in libcdata_btree_node_split
+	 */
+	cdata_test_pthread_rwlock_rdlock_attempts_before_fail = 120;
+
+	result = libcdata_btree_insert_value(
+	          btree,
+	          &value_index,
+	          (intptr_t *) &( cdata_test_btree_test_values[ 25 ] ),
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_btree_value_compare_function,
+	          &upper_node,
+	          &existing_value,
+	          &error );
+
+	if( cdata_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		cdata_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "existing_value",
+		 existing_value );
+	}
+	else
+	{
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "existing_value",
+		 existing_value );
+
+		CDATA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Free the btree and recreate the 25-value state for the next test
+	 */
+	result = libcdata_btree_free(
+	          &btree,
+	          &cdata_test_btree_value_free_function,
+	          NULL );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "btree",
+	 btree );
+
+	result = libcdata_btree_initialize(
+	          &btree,
+	          26,
+	          &error );
+
+	CDATA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDATA_TEST_ASSERT_IS_NOT_NULL(
+	 "btree",
+	 btree );
+
+	CDATA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( value_index = 0;
+	     value_index < 25;
+	     value_index++ )
+	{
+		result = libcdata_btree_insert_value(
+		          btree,
+		          &value_index,
+		          (intptr_t *) &( cdata_test_btree_test_values[ value_index ] ),
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &cdata_test_btree_value_compare_function,
+		          &upper_node,
+		          &existing_value,
+		          &error );
+
+		CDATA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		CDATA_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	upper_node     = NULL;
+	existing_value = NULL;
+
+	/* Test libcdata_btree_insert_value with pthread_rwlock_rdlock failing
 	 * in the first libcdata_btree_node_get_sub_node_by_value call after
 	 * the node split
 	 *
@@ -2838,7 +2943,8 @@ int cdata_test_btree_replace_value(
 	 "error",
 	 error );
 
-	/* Test regular cases */
+	/* Test regular cases
+	 */
 
 	/* Test replacing a value stored in a sub node
 	 */
@@ -3539,7 +3645,8 @@ int cdata_test_btree_remove_value(
 	 "error",
 	 error );
 
-	/* Test regular cases */
+	/* Test regular cases
+	 */
 
 	/* Test removing a value stored in a sub node
 	 */
