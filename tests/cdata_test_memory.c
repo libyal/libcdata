@@ -28,14 +28,14 @@
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
 #if !defined( __USE_GNU )
 #define __USE_GNU
-#define CERROR_TEST_DEFINITION_GNU
+#define CDATA_TEST_DEFINITION_GNU
 #endif
 
 #include <dlfcn.h>
 
-#if defined( CERROR_TEST_DEFINITION_GNU )
+#if defined( CDATA_TEST_DEFINITION_GNU )
 #undef __USE_GNU
-#undef CERROR_TEST_DEFINITION_GNU
+#undef CDATA_TEST_DEFINITION_GNU
 #endif
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 
