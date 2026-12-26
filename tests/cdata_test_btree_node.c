@@ -3260,12 +3260,12 @@ int cdata_test_btree_node_remove_value(
 	int result                                    = 0;
 	int value1                                    = 1;
 	int value2                                    = 2;
-	int value3                                    = 100000;
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 	int destroy_fail_test_number                  = 0;
 	int rdlock_fail_test_number                   = 0;
 	int wrlock_fail_test_number                   = 0;
+	int value3                                    = 100000;
 #endif
 
 	/* Initialize test

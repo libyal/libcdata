@@ -5255,6 +5255,23 @@ int cdata_test_internal_range_list_insert_range_before_element(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( result == 1 )
+		{
+			result = libcdata_range_list_empty(
+			          range_list,
+			          NULL,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
 	}
 	else
 	{
@@ -5292,6 +5309,23 @@ int cdata_test_internal_range_list_insert_range_before_element(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( result == 1 )
+		{
+			result = libcdata_range_list_empty(
+			          range_list,
+			          NULL,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
 	}
 	else
 	{
@@ -6447,6 +6481,10 @@ int cdata_test_internal_range_list_insert_value_after_element(
 	libcerror_error_t *error                       = NULL;
 	int result                                     = 0;
 
+#if defined( HAVE_CDATA_TEST_MEMORY )
+	libcdata_list_element_t *list_element          = NULL;
+#endif
+
 	/* Initialize test
 	 */
 	result = libcdata_range_list_initialize(
@@ -6552,6 +6590,59 @@ int cdata_test_internal_range_list_insert_value_after_element(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( result == 1 )
+		{
+			result = libcdata_range_list_get_first_element(
+			          range_list,
+			          &list_element,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NOT_NULL(
+			 "list_element",
+			 list_element );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libcdata_internal_range_list_remove_element(
+			          (libcdata_internal_range_list_t *) range_list,
+			          list_element,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libcdata_list_element_free(
+			          &list_element,
+			          NULL,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "list_element",
+			 list_element );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
 	}
 	else
 	{
@@ -6998,6 +7089,60 @@ int cdata_test_range_list_insert_range(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( result == 1 )
+		{
+			result = libcdata_range_list_get_last_element(
+			          range_list,
+			          &list_element,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NOT_NULL(
+			 "list_element",
+			 list_element );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libcdata_internal_range_list_remove_element(
+			          (libcdata_internal_range_list_t *) range_list,
+			          list_element,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libcdata_internal_range_list_free_element(
+			          (libcdata_internal_range_list_t *) range_list,
+			          &list_element,
+			          NULL,
+			          &error );
+
+			CDATA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "list_element",
+			 list_element );
+
+			CDATA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
 	}
 	else
 	{
@@ -16772,6 +16917,12 @@ int cdata_test_internal_range_list_insert_range_merge(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
 	}
 	else
 	{
@@ -16805,6 +16956,12 @@ int cdata_test_internal_range_list_insert_range_merge(
 	if( cdata_test_malloc_attempts_before_fail != -1 )
 	{
 		cdata_test_malloc_attempts_before_fail = -1;
+
+		if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
 	}
 	else
 	{
