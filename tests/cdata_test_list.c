@@ -1,7 +1,7 @@
 /*
  * Library list type test program
  *
- * Copyright (C) 2006-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -11022,9 +11022,7 @@ int cdata_test_list_remove_element(
 	libcdata_list_element_t *element2      = NULL;
 	libcdata_list_element_t *element3      = NULL;
 	libcdata_list_element_t *element4      = NULL;
-	libcdata_list_t *list2                 = NULL;
 	libcdata_list_element_t *element5      = NULL;
-	libcdata_list_element_t *element6      = NULL;
 	libcdata_list_element_t *test_element1 = NULL;
 	libcdata_list_element_t *test_element2 = NULL;
 	libcerror_error_t *error               = NULL;
@@ -11034,6 +11032,11 @@ int cdata_test_list_remove_element(
 	int *value4                            = NULL;
 	int number_of_elements                 = 0;
 	int result                             = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+	libcdata_list_element_t *element6      = NULL;
+	libcdata_list_t *list2                 = NULL;
+#endif
 
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 	libcdata_list_element_t *list_middle   = NULL;
@@ -12060,6 +12063,7 @@ on_error:
 		 NULL );
 	}
 #if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+
 	if( element6 != NULL )
 	{
 		libcdata_list_element_free(

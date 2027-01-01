@@ -1,7 +1,7 @@
 /*
  * Library balanced tree type test program
  *
- * Copyright (C) 2006-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -40,6 +40,8 @@
 
 int cdata_test_btree_value_compare_function_return_value = LIBCDATA_COMPARE_EQUAL;
 
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+
 static int cdata_test_btree_node_other_values[ 70 ] = {
 	1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
 	11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
@@ -48,6 +50,8 @@ static int cdata_test_btree_node_other_values[ 70 ] = {
 	41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
 	51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
 	61, 62, 63, 64, 65, 66, 67, 68, 69, 70 };
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT ) */
 
 /* Test value compare function
  * Returns LIBCDATA_COMPARE_LESS, LIBCDATA_COMPARE_EQUAL, LIBCDATA_COMPARE_GREATER if successful or -1 on error
@@ -2196,6 +2200,7 @@ int cdata_test_btree_node_insert_value(
 	CDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
@@ -2383,6 +2388,7 @@ int cdata_test_btree_node_insert_value(
 	CDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
 
 	/* Initialize test
@@ -3072,7 +3078,6 @@ int cdata_test_btree_node_replace_value(
 			 &error );
 		}
 	}
-
 	/* Clean up
 	 */
 	result = libcdata_tree_node_free(
@@ -3092,6 +3097,7 @@ int cdata_test_btree_node_replace_value(
 	CDATA_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
 	/* Test error cases
@@ -3798,7 +3804,6 @@ int cdata_test_btree_node_remove_value(
 			grand_node = NULL;
 		}
 	}
-
 	/* Test libcdata_btree_node_remove_value with pthread_rwlock_rdlock failing
 	 * on a leaf node without sub nodes
 	 * The test number is used to dial the failing pthread_rwlock_rdlock
@@ -3989,7 +3994,6 @@ int cdata_test_btree_node_remove_value(
 			grand_node = NULL;
 		}
 	}
-
 	/* Test libcdata_btree_node_remove_value with pthread_rwlock_wrlock failing
 	 * where the value is found in the node
 	 */
@@ -5315,10 +5319,6 @@ int cdata_test_btree_node_remove_value(
 			grand_node = NULL;
 		}
 	}
-#endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
-
-#if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
-
 	/* Test libcdata_btree_node_remove_value with pthread_rwlock_wrlock failing
 	 * where the value is found in a leaf node
 	 */
@@ -5875,7 +5875,6 @@ int cdata_test_btree_node_split(
 		 "error",
 		 error );
 	}
-
 	/* Test regular cases
 	 */
 	result = libcdata_btree_node_split(
@@ -6174,11 +6173,6 @@ int cdata_test_btree_node_split(
 			 error );
 		}
 	}
-#endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
-
-
-#if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
-
 	/* Test libcdata_btree_node_split with pthread_rwlock_wrlock failing
 	 * Using 27 values (25 per sub node + 2 remainder) exercises wrlock failures
 	 * in libcdata_list_append_value (split_values_list) and both
@@ -6306,7 +6300,6 @@ int cdata_test_btree_node_split(
 	}
 #endif /* defined( HAVE_CDATA_TEST_RWLOCK_HOOK ) */
 
-
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
 	/* Test libcdata_btree_node_split with malloc failing
@@ -6432,7 +6425,6 @@ int cdata_test_btree_node_split(
 		}
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
-
 
 #if defined( HAVE_CDATA_TEST_MEMORY )
 
@@ -6560,7 +6552,6 @@ int cdata_test_btree_node_split(
 	}
 #endif /* defined( HAVE_CDATA_TEST_MEMORY ) */
 
-
 #if defined( HAVE_CDATA_TEST_RWLOCK_HOOK )
 
 	/* Test libcdata_btree_node_split with pthread_rwlock_destroy failing
@@ -6628,7 +6619,6 @@ int cdata_test_btree_node_split(
 			 "error",
 			 error );
 		}
-
 		cdata_test_pthread_rwlock_destroy_attempts_before_fail = destroy_fail_test_number;
 
 		result = libcdata_btree_node_split(
@@ -7548,7 +7538,6 @@ int cdata_test_btree_node_flatten_node(
 			sub_node2 = NULL;
 		}
 	}
-
 	/* Test libcdata_btree_node_flatten_node with pthread_rwlock_wrlock failing
 	 */
 	for( wrlock_fail_test_number = 0;
@@ -8686,7 +8675,6 @@ int cdata_test_btree_node_remove_sub_node(
 			sub_node = NULL;
 		}
 	}
-
 	/* Test libcdata_btree_node_remove_sub_node with pthread_rwlock_wrlock failing
 	 */
 	for( wrlock_fail_test_number = 0;

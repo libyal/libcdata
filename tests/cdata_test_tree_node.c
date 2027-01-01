@@ -1,7 +1,7 @@
 /*
  * Library tree_node type test program
  *
- * Copyright (C) 2006-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2006-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -403,10 +403,13 @@ on_error:
 int cdata_test_tree_node_free(
      void )
 {
-	libcdata_tree_node_t *parent_node = NULL;
 	libcdata_tree_node_t *node        = NULL;
 	libcerror_error_t *error          = NULL;
 	int result                        = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBCDATA_DLL_IMPORT )
+	libcdata_tree_node_t *parent_node = NULL;
+#endif
 
 	/* Initialize test
 	 */
